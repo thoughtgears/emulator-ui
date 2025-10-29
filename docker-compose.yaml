@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  pubsub-emulator:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: >
+      gcloud beta emulators pubsub start 
+      --project=${GCP_PROJECT:-my-test-project}
+      --host-port=0.0.0.0:8085
+    ports:
+      - "8085:8085"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8085" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  ui:
+    build: .
+    ports:
+      - "3000:8080"
+    depends_on:
+      - emulator
+    environment:
+      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
+      - PUBSUB_PROJECT_ID=${GCP_PROJECT:-my-test-project}
+      - GCP_PROJECT=${GCP_PROJECT:-my-test-project}

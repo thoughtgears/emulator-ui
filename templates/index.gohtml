@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pub/Sub Local UI</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; display: flex; gap: 2em; }
+        h1, h2, h3 { margin-top: 0; }
+        ul { list-style-type: none; padding: 0; }
+        li { display: flex; align-items: center; margin-bottom: 5px; gap: 10px; }
+        form { margin-bottom: 1em; }
+        input[type="text"], select { padding: 5px; margin-right: 5px; }
+        button { padding: 5px 10px; }
+        .container { border: 1px solid #ccc; padding: 1em; border-radius: 5px; }
+        .error { color: red; margin-bottom: 1em; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Topics</h2>
+    {{if .TopicError}}
+        <p class="error">Error: {{.TopicError}}</p>
+    {{end}}
+    <form action="/topics/create" method="post">
+        <input type="text" id="topicId" name="topicId" placeholder="New Topic ID" required>
+        <button type="submit">Create Topic</button>
+    </form>
+
+    <h3>Existing Topics</h3>
+    <ul>
+        {{range .Topics}}
+            <li>
+                <span>{{.}}</span>
+                <form action="/topics/delete" method="post" style="display:inline;">
+                    <input type="hidden" name="topicId" value="{{.}}">
+                    <button type="submit">Delete</button>
+                </form>
+            </li>
+        {{else}}
+            <li>No topics found.</li>
+        {{end}}
+    </ul>
+</div>
+
+<div class="container">
+    <h2>Subscriptions</h2>
+    {{if .SubError}}
+        <p class="error">Error: {{.SubError}}</p>
+    {{end}}
+    <form action="/subscriptions/create" method="post">
+        <input type="text" id="subId" name="subId" placeholder="New Subscription ID" required>
+        <select name="topicId" required>
+            <option value="">Select Topic</option>
+            {{range .Topics}}
+                <option value="{{.}}">{{.}}</option>
+            {{end}}
+        </select>
+        <button type="submit">Create Subscription</button>
+    </form>
+
+    <h3>Existing Subscriptions</h3>
+    <ul>
+        {{range .Subscriptions}}
+            <li>
+                <span>{{.ID}} &rarr; {{.Topic.ID}}</span>
+                <form action="/subscriptions/delete" method="post" style="display:inline;">
+                    <input type="hidden" name="subId" value="{{.ID}}">
+                    <button type="submit">Delete</button>
+                </form>
+            </li>
+        {{else}}
+            <li>No subscriptions found.</li>
+        {{end}}
+    </ul>
+</div>
+</body>
+</html>
